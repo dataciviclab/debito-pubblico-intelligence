@@ -26,7 +26,7 @@ import csv
 import sys
 from pathlib import Path
 
-import duckdb
+from lab_connectors.duckdb import open_connection
 
 ROOT = Path(__file__).resolve().parent.parent
 BUILD_DIR = ROOT / "data" / "build"
@@ -73,7 +73,7 @@ def _mart_urls(con, slug, table):
 
 def build_summary():
     """Aggrega per anno entrate e spese di interesse per il debito."""
-    con = duckdb.connect()
+    con = open_connection(client="dcl-debito-pubblico/bdap")
     ent_urls = _mart_urls(con, "bdap_entrate_stato", "mart_entrate_titolo_natura_anno")
     spe_urls = _mart_urls(con, "bdap_spese_stato", "mart_investimenti_vs_corrente")
     if not ent_urls or not spe_urls:
@@ -133,7 +133,7 @@ def build_consuntivo():
     `categoria` su `mart_pagamenti_missione_categoria`. Così l'ordine di merge
     dei due repo non conta.
     """
-    con = duckdb.connect()
+    con = open_connection(client="dcl-debito-pubblico/bdap")
 
     rows = None
     urls = _mart_urls(con, "bdap_pagamenti_stato", "mart_costo_debito_bilancio")
