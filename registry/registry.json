@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "debito-pubblico-intelligence",
   "source_repo": "dataciviclab/debito-pubblico-intelligence",
-  "updated_at": "2026-11-24",
+  "updated_at": "2026-12-02",
   "gcs": {
     "clean": "year",
     "prefix": "debito_pubblico_intelligence/"
@@ -25,12 +25,59 @@
         "start": 2026,
         "end": 2026
       },
+      "columns": [
+        {
+          "name": "famiglia",
+          "type": "VARCHAR",
+          "role": "dimension"
+        },
+        {
+          "name": "n_titoli",
+          "type": "BIGINT",
+          "role": "metric"
+        },
+        {
+          "name": "stock_mln_eur",
+          "type": "DOUBLE",
+          "role": "metric"
+        },
+        {
+          "name": "cedola_media_pct",
+          "type": "DOUBLE",
+          "role": "metric"
+        },
+        {
+          "name": "cedola_ponderata_pct",
+          "type": "DOUBLE",
+          "role": "metric"
+        },
+        {
+          "name": "tasso_usato_pct",
+          "type": "DOUBLE",
+          "role": "metric"
+        },
+        {
+          "name": "interessi_mln_eur",
+          "type": "DOUBLE",
+          "role": "metric"
+        },
+        {
+          "name": "ipotesi",
+          "type": "VARCHAR",
+          "role": "dimension"
+        },
+        {
+          "name": "data_ref",
+          "type": "DATE",
+          "role": "dimension"
+        }
+      ],
       "mart_refs": [
         "debt_service__mart_interessi_annui",
         "debt_service__mart_debt_service_12m"
       ],
       "last_run": {
-        "at": "2026-11-24T23:19:15.293050+00:00",
+        "at": "2026-12-02T01:51:37.523351+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -81,7 +128,7 @@
         "eurostat_debito_pil__mart_debito_pil"
       ],
       "last_run": {
-        "at": "2026-11-24T23:17:21.922391+00:00",
+        "at": "2026-12-02T01:50:23.782076+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -129,7 +176,7 @@
         "eurostat_rendimento_10y__mart_rendimento_10y"
       ],
       "last_run": {
-        "at": "2026-11-24T23:17:23.339901+00:00",
+        "at": "2026-12-02T01:50:24.990691+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -176,7 +223,7 @@
         "eurostat_tassi_breve__mart_tassi_breve"
       ],
       "last_run": {
-        "at": "2026-11-24T23:17:26.026698+00:00",
+        "at": "2026-12-02T01:50:26.653144+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -252,7 +299,7 @@
         "fpi_debito_pa__mart_liquidita"
       ],
       "last_run": {
-        "at": "2026-11-24T23:17:28.390947+00:00",
+        "at": "2026-12-02T01:50:27.859269+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -318,7 +365,7 @@
         "mef_composizione__mart_composizione"
       ],
       "last_run": {
-        "at": "2026-11-24T23:17:31.678417+00:00",
+        "at": "2026-12-02T01:50:32.868451+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -398,7 +445,7 @@
         "mef_riepilogo_emissioni_scadenze__mart_scadenze_per_anno"
       ],
       "last_run": {
-        "at": "2026-11-24T23:18:34.330529+00:00",
+        "at": "2026-12-02T01:51:10.540184+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -491,7 +538,7 @@
         "mef_scadenze_isin__mart_rollover_12m"
       ],
       "last_run": {
-        "at": "2026-11-24T23:19:03.030762+00:00",
+        "at": "2026-12-02T01:51:26.992705+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -537,7 +584,7 @@
         "mef_titoli_12m__mart_titoli_12m"
       ],
       "last_run": {
-        "at": "2026-11-24T23:19:06.345650+00:00",
+        "at": "2026-12-02T01:51:30.447955+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -583,7 +630,7 @@
         "mef_vita_media__mart_vita_media"
       ],
       "last_run": {
-        "at": "2026-11-24T23:19:09.722199+00:00",
+        "at": "2026-12-02T01:51:33.013441+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -641,7 +688,7 @@
         "ocpi_serie_storiche__mart_serie_storiche"
       ],
       "last_run": {
-        "at": "2026-11-24T23:19:11.945851+00:00",
+        "at": "2026-12-02T01:51:34.467506+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
