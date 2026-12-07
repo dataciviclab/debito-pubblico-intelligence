@@ -1,10 +1,15 @@
-"""Shared utilities for MEF preprocessing."""
+"""Utility condivise degli script del repo (MEF, OCPI, Banca d'Italia).
+
+Il trasporto HTTP passa da `lab_connectors.http.HttpClient` (retry, SSL e
+proxy condivisi del Lab); qui restano parsing e selezione dei file MEF.
+"""
 
 import csv
 import io
 import re
-import urllib.request
 from pathlib import Path
+
+from lab_connectors.http import HttpClient
 
 MEF_BASE = "https://www.dt.mef.gov.it/it/debito_pubblico/dati_statistici"
 USER_AGENT = "Mozilla/5.0"
@@ -25,6 +30,29 @@ MONTHS = {
 }
 
 
+def _client(timeout: int, user_agent: str | None = None) -> HttpClient:
+    """Client HTTP del repo: UA browser, retry del Lab (GET idempotente)."""
+    return HttpClient(timeout=timeout, user_agent=user_agent or USER_AGENT)
+
+
+def _get(url: str, timeout: int, *, user_agent: str | None = None) -> bytes:
+    """GET con HttpClient; errore esplicito con URL e causa."""
+    result = _client(timeout, user_agent=user_agent).get(url)
+    response = result.response
+    if response is None:
+        raise RuntimeError(
+            f"GET {url} fallita: {type(result.err).__name__}: {result.err}"
+        )
+    if response.status_code >= 400:
+        raise RuntimeError(f"HTTP {response.status_code} per {url}")
+    return response.content
+
+
+def http_get(url: str, timeout: int = 45, *, user_agent: str | None = None) -> bytes:
+    """GET generica per gli script del repo (pagina HTML, CSV o ZIP)."""
+    return _get(url, timeout=timeout, user_agent=user_agent)
+
+
 def mef_csv_links(page_path: str, year: int | None = None) -> list[str]:
     """Scarica la pagina HTML e estrae i link ai CSV.
 
@@ -34,9 +62,7 @@ def mef_csv_links(page_path: str, year: int | None = None) -> list[str]:
     url = f"{MEF_BASE}/{page_path}/"
     if year is not None:
         url = f"{url}?selezione-anno={year}"
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        html = resp.read().decode("utf-8", "ignore")
+    html = _get(url, timeout=30).decode("utf-8", "ignore")
     pat = re.compile(r'href="([^"]*\.csv)"', re.IGNORECASE)
     return sorted({m.group(1) for m in pat.finditer(html)})
 
@@ -58,9 +84,7 @@ def file_date(base: str):
 def download_csv(link: str, timeout: int = 60):
     """Scarica un CSV MEF da path relativo ('/export/...') o URL assoluto."""
     url = link if link.startswith("http") else f"https://www.dt.mef.gov.it{link}"
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
+    return _get(url, timeout=timeout)
 
 
 def download_latest_csv(page_path: str):
@@ -76,9 +100,7 @@ def download_latest_csv(page_path: str):
         return None
     url = f"https://www.dt.mef.gov.it{best}"
     print(f"[mef] download {best} ...")
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = resp.read()
+    data = _get(url, timeout=120)
     print(f"[mef] scaricato {len(data)} bytes")
     return data
 

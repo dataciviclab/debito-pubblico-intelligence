@@ -36,6 +36,9 @@ dev = [
     "pytest>=8.0",
     "pytest-cov>=5.0",
     "ruff>=0.5",
+    # I test HTTP importano lab_connectors.http/testing: senza, `.[dev]`
+    # da solo non basta a far girare la suite.
+    "lab-connectors @ git+https://github.com/dataciviclab/lab-connectors.git",
 ]
 
 pipeline = [

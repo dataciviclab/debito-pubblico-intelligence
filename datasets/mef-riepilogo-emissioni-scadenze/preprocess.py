@@ -19,11 +19,10 @@ from __future__ import annotations
 import csv
 import re
 import sys
-import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "_shared"))
-from mef_common import USER_AGENT, parse_amount, parse_date
+from mef_common import http_get, parse_amount, parse_date
 
 SITE = "https://www.dt.mef.gov.it"
 PAGES = {
@@ -38,12 +37,6 @@ ISIN_RE = re.compile(r"(IT[0-9]{10})")
 DATE_RE = re.compile(r"(\d{2}/\d{2}/\d{4})")
 TENOR_RE = re.compile(r"^([0-9]+[MY])$")
 CSV_HREF_RE = re.compile(r'href="([^"]+\.csv)"', re.IGNORECASE)
-
-
-def http_get(url: str, timeout: int = 45) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read()
 
 
 def discover_csv(page: str, year: int) -> str | None:

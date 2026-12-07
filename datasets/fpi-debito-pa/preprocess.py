@@ -15,8 +15,11 @@ Fonte: https://www.bancaditalia.it/statistiche/tematiche/conti-pubblici/dp-pa/
 import csv
 import io
 import sys
-import urllib.request
 import zipfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "_shared"))
+from mef_common import http_get
 
 USER_AGENT = "DataCivicLab pipeline/1.0"
 
@@ -59,9 +62,7 @@ GEO_LABELS = {
 
 
 def _download(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        return resp.read()
+    return http_get(url, timeout=120, user_agent=USER_AGENT)
 
 
 def _read_legend(zip_bytes: bytes) -> dict:
@@ -129,14 +130,16 @@ def _wide_to_long(csv_bytes: bytes, table_code: str, legend: dict) -> list[dict]
             codice, controparte = _decode_code(colname, table_code)
             if not codice:
                 continue
-            rows.append({
-                "data": data_oss,
-                "tavola": table_code,
-                "codice": codice,
-                "controparte": controparte,
-                "descrizione": legend.get(codice, ""),
-                "valore_mln_eur": valore,
-            })
+            rows.append(
+                {
+                    "data": data_oss,
+                    "tavola": table_code,
+                    "codice": codice,
+                    "controparte": controparte,
+                    "descrizione": legend.get(codice, ""),
+                    "valore_mln_eur": valore,
+                }
+            )
     return rows
 
 
@@ -176,8 +179,14 @@ def main():
         row["fonte"] = "banca_ditalia_fpi"
 
     fieldnames = [
-        "data", "tavola", "tavola_nome", "codice", "controparte",
-        "descrizione", "valore_mln_eur", "fonte",
+        "data",
+        "tavola",
+        "tavola_nome",
+        "codice",
+        "controparte",
+        "descrizione",
+        "valore_mln_eur",
+        "fonte",
     ]
     with open(output, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fieldnames, delimiter=";")
