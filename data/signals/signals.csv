@@ -16,5 +16,5 @@ quota_banca_italia_pct,detentori,Quota del debito AP detenuta dalla Banca d'Ital
 quota_non_residenti_pct,detentori,Quota del debito AP detenuta da non residenti,36.33,%,2026-08-31
 titoli_in_circolazione_mld_eur,debito,Titoli di Stato in circolazione,2741.2,mld EUR,2026-10-31
 cedola_media_ponderata_pct,costo,Cedola media ponderata sullo stock (solo titoli con cedola fissa),2.9,%,2026-10-31
-interessi_annui_titoli_mld_eur,costo,"Interessi annui sui titoli di Stato in circolazione (stima: BOT a tasso 12m, CCTeu Euribor 6m + spread)",83.7,mld EUR,2026-10-31
-costo_rifinanziamento_12m_mld_eur,costo,Costo annuo aggiuntivo di rifinanziare i titoli in scadenza nei prossimi 12 mesi ai tassi correnti,10.3,mld EUR,2026-10-31
+interessi_annui_titoli_mld_eur,costo,"Interessi annui sui titoli di Stato in circolazione (stima: BOT a tasso 12m, CCTeu Euribor 6m + spread)",83.9,mld EUR,2026-10-31
+costo_rifinanziamento_12m_mld_eur,costo,Costo annuo aggiuntivo di rifinanziare i titoli in scadenza nei prossimi 12 mesi ai tassi correnti,10.4,mld EUR,2026-10-31
