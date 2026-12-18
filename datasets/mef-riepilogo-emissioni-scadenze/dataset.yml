@@ -32,10 +32,27 @@ clean:
   read:
     source: config_only
     mode: latest
-  required_columns: [anno, tipologia, sezione, isin, scadenza, importo_mln, importo_abs_mln, grano]
+  required_columns:
+    - anno
+    - tipologia
+    - sezione
+    - isin
+    - scadenza
+    - tipo_tenore
+    - importo_mln
+    - importo_abs_mln
+    - grano
+    - occorrenza
   validate:
-    not_null: [anno, sezione, isin, grano]
     min_rows: 50
+    not_null:
+      - anno
+      - tipologia
+      - sezione
+      - isin
+      - grano
+      - occorrenza
+    primary_key: [anno, tipologia, sezione, isin, scadenza, tipo_tenore, grano, occorrenza]
 
 mart:
   tables:
@@ -49,11 +66,21 @@ mart:
   validate:
     table_rules:
       mart_per_anno_tipologia:
+        required_columns: [anno, tipologia, sezione, grano, n_righe, n_isin, totale_mln_segnato, totale_mln]
+        primary_key: [anno, tipologia, sezione]
+        not_null:
+          - anno
+          - tipologia
+          - sezione
         min_rows: 4
-        required_columns: [anno, tipologia, sezione, grano, totale_mln, totale_mln_segnato]
       mart_scadenze_per_anno:
+        required_columns: [anno, tipologia, isin, scadenza, tipo_tenore, importo_mln_segnato, importo_mln]
+        primary_key: [anno, tipologia, isin]
+        not_null:
+          - anno
+          - tipologia
+          - isin
         min_rows: 5
-        required_columns: [anno, tipologia, isin, scadenza, importo_mln]
 
 validation:
   fail_on_error: true

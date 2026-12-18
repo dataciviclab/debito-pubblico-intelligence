@@ -6,6 +6,7 @@ dataset:
   source_id: "mef_tesoro"
   tags: [finanza-pubblica, debito, titoli, scadenze, isin, mef]
   category: finanza-pubblica
+  description: "MEF Tesoro — scadenze dei titoli divise per anno, livello ISIN con tipo, cedola, valuta, circolante rivalutato/nominale, classe strumento e stato rispetto alla data di riferimento."
   years: [2026]
 
 raw:
@@ -27,10 +28,28 @@ clean:
     delim: ","
     encoding: utf-8
     header: true
-  required_columns: [isin, tipo, tipo_famiglia, emissione, scadenza, cedola_pct, valuta, circolante_riv_eur, circolante_nom_eur, data_ref, classe_strumento, stato]
+  required_columns:
+    - isin
+    - tipo
+    - emissione
+    - scadenza
+    - cedola_pct
+    - valuta
+    - circolante_riv_eur
+    - circolante_nom_eur
+    - data_ref
+    - classe_strumento
+    - tipo_famiglia
+    - stato
   validate:
-    not_null: [isin, scadenza, classe_strumento, tipo_famiglia, stato]
     min_rows: 300
+    not_null:
+      - isin
+      - scadenza
+      - classe_strumento
+      - tipo_famiglia
+      - stato
+    primary_key: [isin, scadenza]
 
 mart:
   tables:
@@ -42,5 +61,19 @@ mart:
   validate:
     table_rules:
       mart_scadenze_isin:
-        not_null: [isin, scadenza, classe_strumento, tipo_famiglia, stato]
+        required_columns: [isin, tipo, tipo_famiglia, emissione, scadenza, cedola_pct, valuta, circolante_riv_eur, circolante_nom_eur, data_ref, classe_strumento, stato]
+        primary_key: [isin, scadenza]
+        not_null:
+          - isin
+          - scadenza
+          - classe_strumento
+          - tipo_famiglia
+          - stato
         min_rows: 300
+      mart_rollover_12m:
+        required_columns: [anno_scadenza, n_titoli, scadenza_mln_eur, scadenza_mld_eur, scadenza_12m_mln_eur, quota_pct, in_rollover_12m, data_ref]
+        primary_key: [anno_scadenza, data_ref]
+        not_null:
+          - anno_scadenza
+          - data_ref
+        min_rows: 5

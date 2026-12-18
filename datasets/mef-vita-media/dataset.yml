@@ -5,6 +5,7 @@ dataset:
   source_id: "mef_tesoro"
   tags: [finanza-pubblica, debito, titoli, vita-media, mef]
   category: finanza-pubblica
+  description: "MEF Tesoro — vita media ponderata residua dei titoli di Stato per mese e tipologia, in mesi."
   years: [2026]
 raw:
   output_policy: overwrite
@@ -17,7 +18,12 @@ clean:
   sql: "sql/clean.sql"
   read: { source: auto, mode: latest, delim: ",", encoding: utf-8, header: true }
   required_columns: [mese, tipologia, vita_media_mesi]
-  validate: { not_null: [mese, tipologia], min_rows: 30 }
+  validate:
+    min_rows: 30
+    not_null:
+      - mese
+      - tipologia
+    primary_key: [mese, tipologia]
 mart:
   tables:
     - name: "mart_vita_media"
@@ -25,4 +31,10 @@ mart:
   required_tables: ["mart_vita_media"]
   validate:
     table_rules:
-      mart_vita_media: { not_null: [mese, tipologia], min_rows: 30 }
+      mart_vita_media:
+        required_columns: [mese, tipologia, vita_media_mesi]
+        primary_key: [mese, tipologia]
+        not_null:
+          - mese
+          - tipologia
+        min_rows: 30

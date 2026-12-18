@@ -24,7 +24,14 @@ clean:
   sql: "sql/clean.sql"
   read: { source: auto, mode: latest, delim: ",", encoding: utf-8, header: true }
   required_columns: [data_ref, tipologia, famiglia, colonna, valore_mln_eur, sottoinsieme, aggregato]
-  validate: { not_null: [data_ref, tipologia, famiglia, colonna], min_rows: 500 }
+  validate:
+    min_rows: 500
+    not_null:
+      - data_ref
+      - tipologia
+      - famiglia
+      - colonna
+    primary_key: [data_ref, tipologia]
 mart:
   tables:
     - name: "mart_composizione"
@@ -33,6 +40,11 @@ mart:
   validate:
     table_rules:
       mart_composizione:
-        not_null: [data_ref, tipologia, famiglia, valore_mln_eur]
+        required_columns: [data_ref, tipologia, famiglia, valore_mln_eur, sottoinsieme, aggregato]
         primary_key: [data_ref, tipologia]
+        not_null:
+          - data_ref
+          - tipologia
+          - famiglia
+          - valore_mln_eur
         min_rows: 500

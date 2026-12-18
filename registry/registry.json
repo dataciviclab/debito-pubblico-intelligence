@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "debito-pubblico-intelligence",
   "source_repo": "dataciviclab/debito-pubblico-intelligence",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-18",
   "gcs": {
     "clean": "year",
     "prefix": "debito_pubblico_intelligence/"
@@ -85,6 +85,7 @@
     {
       "slug": "eurostat_debito_pil",
       "name": "Eurostat Debito Pil",
+      "description": "Debito pubblico italiano (Maastricht/EDP) per anno e sottosettore istituzionale: rapporto debito/PIL e stock in milioni di euro (Eurostat gov_10dd_edpt1, 1995-2025).",
       "source_id": "eurostat",
       "tags": [
         "finanza-pubblica",
@@ -136,6 +137,7 @@
     {
       "slug": "eurostat_rendimento_10y",
       "name": "Eurostat Rendimento 10Y",
+      "description": "Rendimento a lungo termine (10 anni) mensile per paese: 30 geografie Eurostat tra cui Italia e Germania, serie 1980-2026 (Eurostat irt_lt_mcby_m).",
       "source_id": "eurostat",
       "tags": [
         "finanza-pubblica",
@@ -231,6 +233,7 @@
     {
       "slug": "fpi_debito_pa",
       "name": "Fpi Debito Pa",
+      "description": "Banca d'Italia — Finanza Pubblica Italia: 9 tavole FPI in formato lungo su debito AP, fabbisogno, detentori, vita residua, valuta e liquidità (1861-2026).",
       "source_id": "banca_ditalia",
       "tags": [
         "finanza-pubblica",
@@ -438,6 +441,11 @@
           "name": "grano",
           "type": "VARCHAR",
           "role": "dimension"
+        },
+        {
+          "name": "occorrenza",
+          "type": "BIGINT",
+          "role": "metric"
         }
       ],
       "mart_refs": [
@@ -453,6 +461,7 @@
     {
       "slug": "mef_scadenze_isin",
       "name": "Mef Scadenze Isin",
+      "description": "MEF Tesoro — scadenze dei titoli divise per anno, livello ISIN con tipo, cedola, valuta, circolante rivalutato/nominale, classe strumento e stato rispetto alla data di riferimento.",
       "source_id": "mef_tesoro",
       "tags": [
         "finanza-pubblica",
@@ -546,6 +555,7 @@
     {
       "slug": "mef_titoli_12m",
       "name": "Mef Titoli 12M",
+      "description": "MEF Tesoro — titoli in scadenza nei prossimi 12 mesi per mese di scadenza e tipologia, importi in milioni di euro.",
       "source_id": "mef_tesoro",
       "tags": [
         "finanza-pubblica",
@@ -592,6 +602,7 @@
     {
       "slug": "mef_vita_media",
       "name": "Mef Vita Media",
+      "description": "MEF Tesoro — vita media ponderata residua dei titoli di Stato per mese e tipologia, in mesi.",
       "source_id": "mef_tesoro",
       "tags": [
         "finanza-pubblica",
@@ -638,6 +649,7 @@
     {
       "slug": "ocpi_serie_storiche",
       "name": "Ocpi Serie Storiche",
+      "description": "OCPI (Università Cattolica) — serie storiche di finanza pubblica italiana 1861-2025: 27 serie tra debito/PIL, i−g, saldo primario, interessi e stock, con unità di misura dichiarata.",
       "source_id": "ocpi",
       "tags": [
         "finanza-pubblica",
@@ -753,49 +765,83 @@
       "dataset": "fpi_debito_pa",
       "table": "mart_debito_ap",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "data",
+        "tavola",
+        "codice",
+        "controparte"
+      ]
     },
     {
       "slug": "fpi_debito_pa__mart_detentori",
       "dataset": "fpi_debito_pa",
       "table": "mart_detentori",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "data",
+        "codice"
+      ]
     },
     {
       "slug": "fpi_debito_pa__mart_fabbisogno",
       "dataset": "fpi_debito_pa",
       "table": "mart_fabbisogno",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "data",
+        "tavola",
+        "codice",
+        "controparte",
+        "valore_mln_eur"
+      ]
     },
     {
       "slug": "fpi_debito_pa__mart_liquidita",
       "dataset": "fpi_debito_pa",
       "table": "mart_liquidita",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "data",
+        "codice",
+        "controparte"
+      ]
     },
     {
       "slug": "fpi_debito_pa__mart_valuta",
       "dataset": "fpi_debito_pa",
       "table": "mart_valuta",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "data",
+        "codice",
+        "controparte"
+      ]
     },
     {
       "slug": "fpi_debito_pa__mart_variazione_mensile",
       "dataset": "fpi_debito_pa",
       "table": "mart_variazione_mensile",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "data"
+      ]
     },
     {
       "slug": "fpi_debito_pa__mart_vita_residua",
       "dataset": "fpi_debito_pa",
       "table": "mart_vita_residua",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "data",
+        "codice"
+      ]
     },
     {
       "slug": "mef_composizione__mart_composizione",
@@ -813,49 +859,79 @@
       "dataset": "mef_riepilogo_emissioni_scadenze",
       "table": "mart_per_anno_tipologia",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "anno",
+        "tipologia",
+        "sezione"
+      ]
     },
     {
       "slug": "mef_riepilogo_emissioni_scadenze__mart_scadenze_per_anno",
       "dataset": "mef_riepilogo_emissioni_scadenze",
       "table": "mart_scadenze_per_anno",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "anno",
+        "tipologia",
+        "isin"
+      ]
     },
     {
       "slug": "mef_scadenze_isin__mart_rollover_12m",
       "dataset": "mef_scadenze_isin",
       "table": "mart_rollover_12m",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "anno_scadenza",
+        "data_ref"
+      ]
     },
     {
       "slug": "mef_scadenze_isin__mart_scadenze_isin",
       "dataset": "mef_scadenze_isin",
       "table": "mart_scadenze_isin",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "isin",
+        "scadenza"
+      ]
     },
     {
       "slug": "mef_titoli_12m__mart_titoli_12m",
       "dataset": "mef_titoli_12m",
       "table": "mart_titoli_12m",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "mese_scadenza",
+        "tipologia"
+      ]
     },
     {
       "slug": "mef_vita_media__mart_vita_media",
       "dataset": "mef_vita_media",
       "table": "mart_vita_media",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "mese",
+        "tipologia"
+      ]
     },
     {
       "slug": "ocpi_serie_storiche__mart_serie_storiche",
       "dataset": "ocpi_serie_storiche",
       "table": "mart_serie_storiche",
       "layout": "year",
-      "year": 2026
+      "year": 2026,
+      "primary_key": [
+        "serie",
+        "anno"
+      ]
     }
   ],
   "checks": [],
