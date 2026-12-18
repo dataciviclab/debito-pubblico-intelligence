@@ -44,15 +44,20 @@ mart:
   validate:
     table_rules:
       mart_interessi_annui:
-        required_columns: [famiglia, stock_mln_eur, tasso_usato_pct, interessi_mln_eur, ipotesi]
+        required_columns: [famiglia, n_titoli, stock_mln_eur, cedola_media_pct, cedola_ponderata_pct, tasso_usato_pct, interessi_mln_eur, ipotesi, data_ref]
         primary_key: [famiglia]
+        not_null:
+          - famiglia
+          - stock_mln_eur
+          - interessi_mln_eur
         min_rows: 8
-        not_null: [famiglia, stock_mln_eur, interessi_mln_eur]
       mart_debt_service_12m:
-        required_columns: [famiglia, n_titoli, rimborsi_mln_eur, cedola_media_pct, tasso_corrente_pct, delta_interessi_mln_eur, ipotesi]
+        required_columns: [famiglia, n_titoli, rimborsi_mln_eur, cedola_media_pct, tasso_corrente_pct, delta_interessi_mln_eur, ipotesi, data_ref]
         primary_key: [famiglia]
+        not_null:
+          - famiglia
+          - rimborsi_mln_eur
         min_rows: 3
-        not_null: [famiglia, rimborsi_mln_eur]
 
 validation:
   fail_on_error: true

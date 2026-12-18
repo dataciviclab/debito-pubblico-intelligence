@@ -6,6 +6,7 @@ dataset:
   source_id: "eurostat"
   tags: [finanza-pubblica, rendimento, titoli, eurostat, spread, btp-bund]
   category: finanza-pubblica
+  description: "Rendimento a lungo termine (10 anni) mensile per paese: 30 geografie Eurostat tra cui Italia e Germania, serie 1980-2026 (Eurostat irt_lt_mcby_m)."
   years: [2026]
   time_coverage:
     start_year: 1980
@@ -30,8 +31,12 @@ clean:
     header: true
   required_columns: [mese, paese, rendimento_pct]
   validate:
-    not_null: [mese, rendimento_pct, paese]
     min_rows: 100
+    not_null:
+      - mese
+      - paese
+      - rendimento_pct
+    primary_key: [mese, paese]
 
 mart:
   tables:
@@ -41,5 +46,10 @@ mart:
   validate:
     table_rules:
       mart_rendimento_10y:
-        not_null: [mese, rendimento_pct, paese]
+        required_columns: [mese, paese, rendimento_pct]
         primary_key: [mese, paese]
+        not_null:
+          - mese
+          - paese
+          - rendimento_pct
+        min_rows: 1000

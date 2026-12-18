@@ -6,6 +6,7 @@ dataset:
   source_id: "banca_ditalia"
   tags: [finanza-pubblica, debito, fpi, banca-ditalia, amministrazioni-pubbliche]
   category: finanza-pubblica
+  description: "Banca d'Italia — Finanza Pubblica Italia: 9 tavole FPI in formato lungo su debito AP, fabbisogno, detentori, vita residua, valuta e liquidità (1861-2026)."
   years: [2026]
   time_coverage:
     start_year: 1960
@@ -32,8 +33,13 @@ clean:
     header: true
   required_columns: [data, tavola, tavola_nome, codice, controparte, descrizione, valore_mln_eur, fonte]
   validate:
-    not_null: [data, tavola, codice]
     min_rows: 50000
+    not_null:
+      - data
+      - tavola
+      - codice
+      - controparte
+    primary_key: [data, tavola, codice, controparte, valore_mln_eur]
 
 mart:
   tables:
@@ -55,20 +61,58 @@ mart:
   validate:
     table_rules:
       mart_debito_ap:
-        not_null: [data, codice]
+        required_columns: [data, tavola, tavola_nome, codice, controparte, descrizione, valore_mln_eur]
+        primary_key: [data, tavola, codice, controparte]
+        not_null:
+          - data
+          - tavola
+          - codice
+          - controparte
         min_rows: 10000
       mart_fabbisogno:
-        not_null: [data, codice]
+        required_columns: [data, tavola, tavola_nome, codice, controparte, descrizione, valore_mln_eur]
+        primary_key: [data, tavola, codice, controparte, valore_mln_eur]
+        not_null:
+          - data
+          - tavola
+          - codice
+          - controparte
         min_rows: 1000
       mart_detentori:
-        not_null: [data, codice]
+        required_columns: [data, tavola, tavola_nome, codice, descrizione, valore_mln_eur]
+        primary_key: [data, codice]
+        not_null:
+          - data
+          - codice
         min_rows: 500
+      mart_variazione_mensile:
+        required_columns: [data, valore_mln_eur, prev, delta_pct]
+        primary_key: [data]
+        not_null:
+          - data
+        min_rows: 100
       mart_vita_residua:
-        not_null: [data, codice, unita]
+        required_columns: [data, codice, descrizione, fascia, unita, valore]
+        primary_key: [data, codice]
+        not_null:
+          - data
+          - codice
+          - unita
         min_rows: 4000
       mart_valuta:
-        not_null: [data, codice]
+        required_columns: [data, codice, controparte, descrizione, dimensione, valore]
+        primary_key: [data, codice, controparte]
+        not_null:
+          - data
+          - codice
+          - controparte
         min_rows: 20000
       mart_liquidita:
-        not_null: [data, codice, natura]
+        required_columns: [data, codice, controparte, descrizione, natura, valore]
+        primary_key: [data, codice, controparte]
+        not_null:
+          - data
+          - codice
+          - controparte
+          - natura
         min_rows: 10000

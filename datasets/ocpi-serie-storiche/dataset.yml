@@ -6,6 +6,7 @@ dataset:
   source_id: "ocpi"
   tags: [finanza-pubblica, debito, pil, i-g, saldo-primario, ocpi, serie-storiche]
   category: finanza-pubblica
+  description: "OCPI (Università Cattolica) — serie storiche di finanza pubblica italiana 1861-2025: 27 serie tra debito/PIL, i−g, saldo primario, interessi e stock, con unità di misura dichiarata."
   years: [2026]
   time_coverage:
     start_year: 1861
@@ -32,8 +33,11 @@ clean:
     header: true
   required_columns: [serie, nome, unita, anno, valore]
   validate:
-    not_null: [serie, anno]
     min_rows: 3000
+    not_null:
+      - serie
+      - anno
+    primary_key: [serie, anno]
 
 mart:
   tables:
@@ -43,5 +47,9 @@ mart:
   validate:
     table_rules:
       mart_serie_storiche:
-        not_null: [serie, anno]
+        required_columns: [serie, nome, unita, anno, valore]
+        primary_key: [serie, anno]
+        not_null:
+          - serie
+          - anno
         min_rows: 3000

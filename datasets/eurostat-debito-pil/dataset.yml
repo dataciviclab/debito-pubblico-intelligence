@@ -6,6 +6,7 @@ dataset:
   source_id: "eurostat"
   tags: [finanza-pubblica, debito, pil, eurostat, maastricht]
   category: finanza-pubblica
+  description: "Debito pubblico italiano (Maastricht/EDP) per anno e sottosettore istituzionale: rapporto debito/PIL e stock in milioni di euro (Eurostat gov_10dd_edpt1, 1995-2025)."
   years: [2026]
   time_coverage:
     start_year: 1995
@@ -37,8 +38,11 @@ clean:
     header: true
   required_columns: [anno, settore, debito_pil_pct, stock_mln_eur]
   validate:
-    not_null: [anno, settore]
     min_rows: 100
+    not_null:
+      - anno
+      - settore
+    primary_key: [anno, settore]
 
 mart:
   tables:
@@ -48,5 +52,9 @@ mart:
   validate:
     table_rules:
       mart_debito_pil:
-        not_null: [anno, settore]
+        required_columns: [anno, settore, debito_pil_pct, stock_mln_eur]
         primary_key: [anno, settore]
+        not_null:
+          - anno
+          - settore
+        min_rows: 50

@@ -5,6 +5,7 @@ dataset:
   source_id: "mef_tesoro"
   tags: [finanza-pubblica, debito, titoli, scadenza, rollover, mef]
   category: finanza-pubblica
+  description: "MEF Tesoro — titoli in scadenza nei prossimi 12 mesi per mese di scadenza e tipologia, importi in milioni di euro."
   years: [2026]
 raw:
   output_policy: overwrite
@@ -17,7 +18,12 @@ clean:
   sql: "sql/clean.sql"
   read: { source: auto, mode: latest, delim: ",", encoding: utf-8, header: true }
   required_columns: [mese_scadenza, tipologia, valore_mln_eur]
-  validate: { not_null: [mese_scadenza, tipologia], min_rows: 20 }
+  validate:
+    min_rows: 20
+    not_null:
+      - mese_scadenza
+      - tipologia
+    primary_key: [mese_scadenza, tipologia]
 mart:
   tables:
     - name: "mart_titoli_12m"
@@ -25,4 +31,10 @@ mart:
   required_tables: ["mart_titoli_12m"]
   validate:
     table_rules:
-      mart_titoli_12m: { not_null: [mese_scadenza, tipologia], min_rows: 20 }
+      mart_titoli_12m:
+        required_columns: [mese_scadenza, tipologia, valore_mln_eur]
+        primary_key: [mese_scadenza, tipologia]
+        not_null:
+          - mese_scadenza
+          - tipologia
+        min_rows: 20
