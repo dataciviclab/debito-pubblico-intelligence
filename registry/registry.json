@@ -77,7 +77,7 @@
         "debt_service__mart_debt_service_12m"
       ],
       "last_run": {
-        "at": "2026-12-07T13:39:20.472089+00:00",
+        "at": "2026-12-18T18:18:25.227840+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -129,7 +129,7 @@
         "eurostat_debito_pil__mart_debito_pil"
       ],
       "last_run": {
-        "at": "2026-12-07T13:37:32.611616+00:00",
+        "at": "2026-12-18T18:17:09.636358+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -153,7 +153,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 12032
+        "2026": 12061
       },
       "columns": [
         {
@@ -178,7 +178,7 @@
         "eurostat_rendimento_10y__mart_rendimento_10y"
       ],
       "last_run": {
-        "at": "2026-12-07T13:37:34.354371+00:00",
+        "at": "2026-12-18T18:17:10.872338+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -225,7 +225,7 @@
         "eurostat_tassi_breve__mart_tassi_breve"
       ],
       "last_run": {
-        "at": "2026-12-07T13:37:37.629801+00:00",
+        "at": "2026-12-18T18:17:12.875367+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -248,7 +248,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 115497
+        "2026": 115602
       },
       "columns": [
         {
@@ -302,7 +302,7 @@
         "fpi_debito_pa__mart_liquidita"
       ],
       "last_run": {
-        "at": "2026-12-07T13:37:40.208789+00:00",
+        "at": "2026-12-18T18:17:14.615944+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -325,7 +325,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 940
+        "2026": 956
       },
       "columns": [
         {
@@ -368,7 +368,7 @@
         "mef_composizione__mart_composizione"
       ],
       "last_run": {
-        "at": "2026-12-07T13:37:44.805880+00:00",
+        "at": "2026-12-18T18:17:18.475740+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -453,7 +453,7 @@
         "mef_riepilogo_emissioni_scadenze__mart_scadenze_per_anno"
       ],
       "last_run": {
-        "at": "2026-12-07T13:38:45.537973+00:00",
+        "at": "2026-12-18T18:17:59.896932+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -477,7 +477,7 @@
         "end": 2026
       },
       "partitions": {
-        "2026": 474
+        "2026": 476
       },
       "columns": [
         {
@@ -547,7 +547,7 @@
         "mef_scadenze_isin__mart_rollover_12m"
       ],
       "last_run": {
-        "at": "2026-12-07T13:39:08.197849+00:00",
+        "at": "2026-12-18T18:18:15.494218+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -594,7 +594,7 @@
         "mef_titoli_12m__mart_titoli_12m"
       ],
       "last_run": {
-        "at": "2026-12-07T13:39:11.749509+00:00",
+        "at": "2026-12-18T18:18:17.792045+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -641,7 +641,7 @@
         "mef_vita_media__mart_vita_media"
       ],
       "last_run": {
-        "at": "2026-12-07T13:39:14.852478+00:00",
+        "at": "2026-12-18T18:18:20.404487+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -700,7 +700,7 @@
         "ocpi_serie_storiche__mart_serie_storiche"
       ],
       "last_run": {
-        "at": "2026-12-07T13:39:16.894094+00:00",
+        "at": "2026-12-18T18:18:22.218004+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
