@@ -17,6 +17,8 @@ raw:
   sources:
     - name: "ocpi_serie_storiche"
       type: "script"
+      purpose: url_discovery
+      reason: "pagina OCPI: scoperta link Excel serie storiche e parsing XLSX"
       args:
         command: "python preprocess.py raw_input.csv"
         output: "raw_input.csv"

@@ -12,6 +12,8 @@ raw:
   sources:
     - name: "mef_titoli_12m"
       type: "script"
+      purpose: url_discovery
+      reason: "ultimo CSV datato MEF titoli in scadenza 12 mesi: scoperta link dalla pagina"
       args: { command: "python preprocess.py raw_input.csv", output: "raw_input.csv", filename: "raw_input.csv" }
       primary: true
 clean:
