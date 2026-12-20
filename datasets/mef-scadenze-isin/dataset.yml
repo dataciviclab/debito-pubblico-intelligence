@@ -14,6 +14,8 @@ raw:
   sources:
     - name: "mef_scadenze_isin"
       type: "script"
+      purpose: url_discovery
+      reason: "ultimo CSV datato MEF scadenze titoli: scoperta link dalla pagina e parsing ISIN"
       args:
         command: "python preprocess.py raw_input.csv"
         output: "raw_input.csv"

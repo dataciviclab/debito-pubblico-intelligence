@@ -17,6 +17,8 @@ raw:
   sources:
     - name: "fpi_debito_pa"
       type: "script"
+      purpose: archive_select
+      reason: "ZIP Banca d'Italia BDS FPI: estrazione 9 tavole TCCE e conversione wide->long"
       args:
         command: "python preprocess.py raw_input.csv"
         output: "raw_input.csv"

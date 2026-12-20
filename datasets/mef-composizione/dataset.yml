@@ -18,6 +18,8 @@ raw:
   sources:
     - name: "mef_composizione"
       type: "script"
+      purpose: url_discovery
+      reason: "un CSV MEF per mese: scopre i link dalla pagina con filtro selezione-anno"
       args: { command: "python preprocess.py raw_input.csv", output: "raw_input.csv", filename: "raw_input.csv" }
       primary: true
 clean:

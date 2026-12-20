@@ -21,6 +21,8 @@ raw:
   sources:
     - name: "mef_riepilogo_{year}"
       type: "script"
+      purpose: url_discovery
+      reason: "file CSV per anno x tipologia: scopre i link dal frontend MEF con form selezione-anno"
       args:
         command: "python preprocess.py raw_input.csv"
         output: "raw_input.csv"
