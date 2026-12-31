@@ -16,6 +16,10 @@ with col2:
 st.subheader("Rendimento Titoli di Stato 10Y")
 
 rendimenti = load_rendimento_10y()
+if rendimenti.empty:
+    st.warning("Nessun dato disponibile.")
+    st.stop()
+
 anni = rendimenti["mese"].str.slice(0, 4).astype(int)
 df = (
     rendimenti.loc[anni.between(year_start, year_end), ["mese", "paese", "rendimento_pct"]]

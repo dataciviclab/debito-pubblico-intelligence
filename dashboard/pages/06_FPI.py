@@ -15,6 +15,9 @@ with col2:
 
 fabbisogno = load_fabbisogno()
 debito_ap = load_debito_ap()
+if fabbisogno.empty or debito_ap.empty:
+    st.warning("Nessun dato disponibile.")
+    st.stop()
 
 
 def _mensile(df: pd.DataFrame, mask: pd.Series, colonna: str) -> pd.DataFrame:

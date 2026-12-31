@@ -7,6 +7,9 @@ from sources import load_serie_storiche
 st.title("📜 Trend Storico — Dal 1861")
 
 ocpi = load_serie_storiche()
+if ocpi.empty:
+    st.warning("Nessun dato disponibile.")
+    st.stop()
 
 # ── Serie disponibili ────────────────────────────────────────────
 SERIE = {
