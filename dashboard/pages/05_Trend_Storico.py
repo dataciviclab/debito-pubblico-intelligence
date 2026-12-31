@@ -1,9 +1,12 @@
 """Trend Storico — Dal 1861 a oggi: debito, PIL, saldo, interessi."""
 
+import pandas as pd
 import streamlit as st
-from sources import query_ocpi
+from sources import load_serie_storiche
 
 st.title("📜 Trend Storico — Dal 1861")
+
+ocpi = load_serie_storiche()
 
 # ── Serie disponibili ────────────────────────────────────────────
 SERIE = {
@@ -29,6 +32,14 @@ with col2:
     year_end = st.selectbox("A", list(range(1861, 2026)), index=164)
 
 # ── Grafico multi-series ─────────────────────────────────────────
+def _serie(codice: str, anno_da: int, anno_a: int) -> pd.DataFrame:
+    df = ocpi.loc[
+        (ocpi["serie"] == codice) & ocpi["anno"].between(anno_da, anno_a),
+        ["anno", "valore"],
+    ]
+    return df.sort_values("anno").reset_index(drop=True)
+
+
 if selected_serie:
     st.subheader("Serie Selezionate")
 
@@ -38,13 +49,7 @@ if selected_serie:
         fig = go.Figure()
         colors = ["#1f77b4", "#2ca02c", "#ff7f0e", "#d62728", "#9467bd"]
         for i, s in enumerate(selected_serie):
-            df = query_ocpi(f"""
-                SELECT anno, valore
-                FROM clean_input
-                WHERE serie = '{s}'
-                    AND anno BETWEEN {year_start} AND {year_end}
-                ORDER BY anno
-            """)
+            df = _serie(s, year_start, year_end)
             if not df.empty:
                 fig.add_trace(go.Scatter(
                     x=df["anno"],
@@ -61,11 +66,7 @@ if selected_serie:
         st.plotly_chart(fig, width='stretch')
     except ImportError:
         for s in selected_serie:
-            df = query_ocpi(f"""
-                SELECT anno, valore FROM clean_input
-                WHERE serie = '{s}' AND anno BETWEEN {year_start} AND {year_end}
-                ORDER BY anno
-            """)
+            df = _serie(s, year_start, year_end)
             if not df.empty:
                 st.subheader(SERIE[s][0])
                 st.line_chart(df.set_index("anno")["valore"])
@@ -73,11 +74,7 @@ if selected_serie:
 # ── Debito/PIL completo con eventi storici ───────────────────────
 st.subheader("Debito/PIL con Eventi Storici")
 
-df_dpil = query_ocpi(f"""
-    SELECT anno, valore FROM clean_input
-    WHERE serie = 'D' AND anno BETWEEN {year_start} AND {year_end}
-    ORDER BY anno
-""")
+df_dpil = _serie("D", year_start, year_end)
 
 if not df_dpil.empty:
     try:
@@ -118,13 +115,15 @@ if not df_dpil.empty:
 # ── Tabella riepilogativa ────────────────────────────────────────
 st.subheader("Valori Recenti")
 
-df_tab = query_ocpi(f"""
-    SELECT serie, nome, anno, valore
-    FROM clean_input
-    WHERE serie IN ('{"','".join(selected_serie if selected_serie else ["D"])}')
-        AND anno >= {year_end - 5}
-    ORDER BY anno, serie
-""")
+df_tab = (
+    ocpi.loc[
+        ocpi["serie"].isin(selected_serie if selected_serie else ["D"])
+        & (ocpi["anno"] >= year_end - 5),
+        ["serie", "nome", "anno", "valore"],
+    ]
+    .sort_values(["anno", "serie"])
+    .reset_index(drop=True)
+)
 
 if not df_tab.empty:
     pivot = df_tab.pivot(index="anno", columns="nome", values="valore")

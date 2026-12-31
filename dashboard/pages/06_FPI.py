@@ -1,7 +1,8 @@
 """Flussi Banca d'Italia — FPI debito PA."""
 
+import pandas as pd
 import streamlit as st
-from sources import query_fpi
+from sources import load_debito_ap, load_fabbisogno
 
 st.title("🏦 Flussi Banca d'Italia (FPI)")
 
@@ -12,20 +13,32 @@ with col1:
 with col2:
     year_end = st.selectbox("A anno", list(range(2010, 2027)), index=16)
 
+fabbisogno = load_fabbisogno()
+debito_ap = load_debito_ap()
+
+
+def _mensile(df: pd.DataFrame, mask: pd.Series, colonna: str) -> pd.DataFrame:
+    d = df.loc[mask].copy()
+    d["data"] = pd.to_datetime(d["data"])
+    d = d[d["data"].dt.year.between(year_start, year_end)].copy()
+    d["mese"] = d["data"].dt.strftime("%Y-%m")
+    out = d.groupby("mese", as_index=False)["valore_mln_eur"].sum()
+    return (
+        out.rename(columns={"valore_mln_eur": colonna})
+        .sort_values("mese")
+        .reset_index(drop=True)
+    )
+
+
 # ── Emissioni nette titoli ───────────────────────────────────────
 st.subheader("Emissioni Nette Titoli a Medio/Lungo Termine")
 
-df_emissioni = query_fpi(f"""
-    SELECT
-        SUBSTR(CAST(data AS VARCHAR), 1, 7) AS mese,
-        SUM(valore_mln_eur) AS emissioni_mln
-    FROM clean_input
-    WHERE tavola_nome = 'fabbisogno_ap_strumenti'
-        AND codice IN ('S13.F32', 'S13.F31')
-        AND CAST(SUBSTR(CAST(data AS VARCHAR), 1, 4) AS INTEGER) BETWEEN {year_start} AND {year_end}
-    GROUP BY mese
-    ORDER BY mese
-""")
+df_emissioni = _mensile(
+    fabbisogno,
+    (fabbisogno["tavola_nome"] == "fabbisogno_ap_strumenti")
+    & fabbisogno["codice"].isin(["S13.F32", "S13.F31"]),
+    "emissioni_mln",
+)
 
 if not df_emissioni.empty:
     try:
@@ -53,17 +66,12 @@ if not df_emissioni.empty:
 # ── Stock debito PA ──────────────────────────────────────────────
 st.subheader("Stock Debito PA")
 
-df_stock = query_fpi(f"""
-    SELECT
-        SUBSTR(CAST(data AS VARCHAR), 1, 7) AS mese,
-        SUM(valore_mln_eur) AS stock_mln
-    FROM clean_input
-    WHERE tavola_nome = 'debito_ap_sottosettori'
-        AND codice = 'S1311.MGD'
-        AND CAST(SUBSTR(CAST(data AS VARCHAR), 1, 4) AS INTEGER) BETWEEN {year_start} AND {year_end}
-    GROUP BY mese
-    ORDER BY mese
-""")
+df_stock = _mensile(
+    debito_ap,
+    (debito_ap["tavola_nome"] == "debito_ap_sottosettori")
+    & (debito_ap["codice"] == "S1311.MGD"),
+    "stock_mln",
+)
 
 if not df_stock.empty:
     try:
@@ -91,17 +99,12 @@ if not df_stock.empty:
 # ── Fabbisogno netto ─────────────────────────────────────────────
 st.subheader("Fabbisogno Netto")
 
-df_fabb = query_fpi(f"""
-    SELECT
-        SUBSTR(CAST(data AS VARCHAR), 1, 7) AS mese,
-        SUM(valore_mln_eur) AS fabbisogno_mln
-    FROM clean_input
-    WHERE tavola_nome = 'fabbisogno_ap_strumenti'
-        AND codice = 'S13.FAB'
-        AND CAST(SUBSTR(CAST(data AS VARCHAR), 1, 4) AS INTEGER) BETWEEN {year_start} AND {year_end}
-    GROUP BY mese
-    ORDER BY mese
-""")
+df_fabb = _mensile(
+    fabbisogno,
+    (fabbisogno["tavola_nome"] == "fabbisogno_ap_strumenti")
+    & (fabbisogno["codice"] == "S13.FAB"),
+    "fabbisogno_mln",
+)
 
 if not df_fabb.empty:
     try:

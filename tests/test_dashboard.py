@@ -12,6 +12,19 @@ pytestmark = pytest.mark.smoke
 DASHBOARD = Path(__file__).parent.parent / "dashboard"
 
 
+@pytest.mark.policy
+def test_dashboard_non_legge_clean() -> None:
+    """La dashboard legge solo MART: la pagina SQL resta l'unico accesso clean."""
+    forbidden = ("query_clean", "load_clean", "render_sql_query", "FROM clean_input")
+    files = [DASHBOARD / "sources.py", *sorted((DASHBOARD / "pages").glob("*.py"))]
+    for path in files:
+        if path.name == "07_SQL.py":
+            continue
+        text = path.read_text()
+        for marker in forbidden:
+            assert marker not in text, f"{path.name}: usa {marker}"
+
+
 @pytest.mark.parametrize(
     "page",
     [

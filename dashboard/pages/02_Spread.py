@@ -1,7 +1,7 @@
 """Spread BTP-Bund — Confronto rendimenti 10Y europei."""
 
 import streamlit as st
-from sources import query_rendimento
+from sources import load_rendimento_10y
 
 st.title("📈 Spread BTP-Bund")
 
@@ -15,12 +15,13 @@ with col2:
 # ── Rendimenti 10Y multi-paese ────────────────────────────────────
 st.subheader("Rendimento Titoli di Stato 10Y")
 
-df = query_rendimento(f"""
-    SELECT mese, paese, rendimento_pct
-    FROM clean_input
-    WHERE CAST(SUBSTR(mese, 1, 4) AS INTEGER) BETWEEN {year_start} AND {year_end}
-    ORDER BY mese, paese
-""")
+rendimenti = load_rendimento_10y()
+anni = rendimenti["mese"].str.slice(0, 4).astype(int)
+df = (
+    rendimenti.loc[anni.between(year_start, year_end), ["mese", "paese", "rendimento_pct"]]
+    .sort_values(["mese", "paese"])
+    .reset_index(drop=True)
+)
 
 if df.empty:
     st.warning("Nessun dato disponibile.")
@@ -61,16 +62,15 @@ if selected:
 # ── Spread BTP-Bund ───────────────────────────────────────────────
 st.subheader("📊 Spread BTP-Bund (IT − DE)")
 
-df_spread = query_rendimento(f"""
-    SELECT
-        it.mese,
-        it.rendimento_pct - de.rendimento_pct AS spread
-    FROM clean_input it
-    JOIN clean_input de ON it.mese = de.mese
-    WHERE it.paese = 'IT' AND de.paese = 'DE'
-        AND CAST(SUBSTR(it.mese, 1, 4) AS INTEGER) BETWEEN {year_start} AND {year_end}
-    ORDER BY it.mese
-""")
+it = df.loc[df["paese"] == "IT", ["mese", "rendimento_pct"]]
+de = df.loc[df["paese"] == "DE", ["mese", "rendimento_pct"]]
+df_spread = (
+    it.merge(de, on="mese", suffixes=("_it", "_de"))
+    .assign(spread=lambda x: x["rendimento_pct_it"] - x["rendimento_pct_de"])
+    .loc[:, ["mese", "spread"]]
+    .sort_values("mese")
+    .reset_index(drop=True)
+)
 
 if not df_spread.empty:
     try:
