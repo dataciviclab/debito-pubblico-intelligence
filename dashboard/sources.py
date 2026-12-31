@@ -1,11 +1,8 @@
 """Data sources for the Debito Pubblico Intelligence dashboard.
 
-Due livelli, deliberatamente distinti:
-- `load_mart()` legge i **mart** (contratto pubblico, risolto da lab-connectors):
-  è quello che usano le pagine che mostrano numeri già calcolati — KPI,
-  rollover, composizione. Così la dashboard non ricalcola la logica dei mart.
-- `query_*()` legge il **clean**: serve solo alle pagine esplorative (serie
-  lunghe, filtri liberi, SQL), dove la granularità grezza è la fonte giusta.
+Legge solo i **mart** pubblicati (contratto pubblico, risolto da lab-connectors):
+KPI, rollover, composizione, serie storiche e flussi FPI. Nessun accesso clean:
+la pagina SQL resta l'unico punto di query libera.
 """
 
 from __future__ import annotations
@@ -14,15 +11,11 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
-from lab_connectors.duckdb.queries import load_mart_table, query_clean
+from lab_connectors.duckdb.queries import load_mart_table
 from lab_connectors.registry import load_registry
 
 PREFIX = "debito_pubblico_intelligence/"
 _registry = load_registry(Path(__file__).parent.parent / "registry" / "registry.json")
-
-
-def _q(slug: str, sql: str, year: int = 2026):
-    return query_clean(slug, sql, [year], prefix=PREFIX)
 
 
 @st.cache_data(ttl=300, show_spinner=False)
@@ -75,6 +68,16 @@ def load_valuta(year: int = 2026):
 
 
 @st.cache_data(ttl=3600, show_spinner=False)
+def load_debito_ap(year: int = 2026):
+    return load_mart("fpi_debito_pa", "mart_debito_ap", year)
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
+def load_fabbisogno(year: int = 2026):
+    return load_mart("fpi_debito_pa", "mart_fabbisogno", year)
+
+
+@st.cache_data(ttl=3600, show_spinner=False)
 def load_detentori(year: int = 2026):
     return load_mart("fpi_debito_pa", "mart_detentori", year)
 
@@ -88,36 +91,3 @@ def load_debt_service(table: str, year: int = 2026):
 @st.cache_data(ttl=3600, show_spinner=False)
 def load_rendimento_10y(year: int = 2026):
     return load_mart("eurostat_rendimento_10y", "mart_rendimento_10y", year)
-
-
-# ── Clean (esplorazione) ─────────────────────────────────────────
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def query_ocpi(sql: str, year: int = 2026):
-    return _q("ocpi_serie_storiche", sql, year)
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def query_debito_pil(sql: str, year: int = 2026):
-    return _q("eurostat_debito_pil", sql, year)
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def query_rendimento(sql: str, year: int = 2026):
-    return _q("eurostat_rendimento_10y", sql, year)
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def query_scadenze(sql: str, year: int = 2026):
-    return _q("mef_scadenze_isin", sql, year)
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def query_fpi(sql: str, year: int = 2026):
-    return _q("fpi_debito_pa", sql, year)
-
-
-@st.cache_data(ttl=3600, show_spinner=False)
-def query_vita_media(sql: str, year: int = 2026):
-    return _q("mef_vita_media", sql, year)
